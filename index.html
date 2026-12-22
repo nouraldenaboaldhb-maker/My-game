@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ball Blast Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="hud">
+        <div class="badge" id="score-display">LVL 1 | النقاط: 0 | 🪨 0</div>
+        <div class="currencies">
+            <div class="curr-pill">🪙 <span id="coins-display">0</span></div>
+            <div class="curr-pill">💎 <span id="gems-display">0</span></div>
+            <div class="curr-pill">🎟️ <span id="skips-display">0</span></div>
+        </div>
+    </div>
+
+    <div id="main-menu" class="menu-screen" onpointerdown="handleMenuTouch(event)">
+        <button class="settings-gear" onpointerdown="event.stopPropagation()" onclick="openSettings()">⚙️</button>
+        <div class="top-title">
+            <h1 id="level-title">LEVEL 1</h1>
+            <p id="highscore-display">HIGHSCORE: 0</p>
+        </div>
+
+        <div class="bottom-controls" onpointerdown="event.stopPropagation()">
+            <div class="upgrade-box">
+                <div class="upg-card" onclick="upgrade('fireRate')">
+                    <div class="upg-icon">⚡🔫</div>
+                    <span class="upg-title blue-txt">سرعة الإطلاق</span>
+                    <span class="upg-lvl" id="lvl-fireRate">LVL 1</span>
+                    <div class="upg-btn" id="cost-fireRate">⬆️ 🪙 50</div>
+                </div>
+                <div class="upg-card" onclick="upgrade('power')">
+                    <div class="upg-icon">💥🔥</div>
+                    <span class="upg-title orange-txt">قوة الرصاص</span>
+                    <span class="upg-lvl" id="lvl-power">LVL 1</span>
+                    <div class="upg-btn" id="cost-power">⬆️ 🪙 50</div>
+                </div>
+            </div>
+            <button class="battle-btn" onclick="startGame()">BATTLE</button>
+            <p class="tap-hint">المس الشاشة في أي مكان للبدء فوراً</p>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="overlay hidden">
+        <button class="btn" id="toggle-music-btn" style="background: #2563eb; border-color: #1e3a8a;" onclick="toggleMusic()">🎵 الموسيقى: مفعّلة</button>
+        <button class="btn" style="background: #ef4444; border-color: #7f1d1d;" onclick="closeSettings()">إغلاق ✖️</button>
+    </div>
+
+    <div id="shop-screen" class="tab-screen hidden">
+        <div class="tab-header">🛒 SHOP - المتجر</div>
+        <div class="scroll-content">
+            <div class="shop-banner">CHESTS - الصناديق</div>
+            <div class="grid-2">
+                <div class="shop-item purple">
+                    <div class="item-icon">📦</div>
+                    <div class="item-name">صندوق خشبي</div>
+                    <button class="ribbon-btn red" onclick="openChest('free')">FREE AD 🎬</button>
+                </div>
+                <div class="shop-item purple">
+                    <div class="item-icon">👑</div>
+                    <div class="item-name">صندوق ملكي</div>
+                    <button class="ribbon-btn red" onclick="openChest('gem')">💎 100</button>
+                </div>
+            </div>
+
+            <div class="shop-banner">DIAMONDS & SKIP'ITS</div>
+            <div class="grid-2">
+                <div class="shop-item green">
+                    <div class="item-title">💎 x50</div>
+                    <div class="item-icon">✨</div>
+                    <button class="ribbon-btn red" onclick="watchAdForReward('gems', 50)">FREE AD 🎬</button>
+                </div>
+                <div class="shop-item blue">
+                    <div class="item-title">🎟️ x5</div>
+                    <div class="item-icon">🎫</div>
+                    <button class="ribbon-btn red" onclick="watchAdForReward('skips', 5)">FREE AD 🎬</button>
+                </div>
+            </div>
+
+            <div class="shop-banner">COINS - العملات</div>
+            <div class="grid-2">
+                <div class="shop-item blue">
+                    <div class="item-title">🪙 x200</div>
+                    <div class="item-icon">💰</div>
+                    <button class="ribbon-btn red" onclick="watchAdForReward('coins', 200)">FREE AD 🎬</button>
+                </div>
+                <div class="shop-item blue">
+                    <div class="item-title">🪙 x1000</div>
+                    <div class="item-icon">👑</div>
+                    <button class="ribbon-btn red" onclick="buyPack('coins', 1000, 100)">💎 100</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="inventory-screen" class="tab-screen inv-bg hidden">
+        <div class="tab-header">🎒 INVENTORY - الترسانة</div>
+        <div class="scroll-content" id="inventory-list"></div>
+    </div>
+
+    <div id="bottom-nav">
+        <div class="nav-btn" id="nav-shop" onclick="switchTab('shop')"><span>🏪</span><small>SHOP</small></div>
+        <div class="nav-btn active" id="nav-battle" onclick="switchTab('battle')"><span>⚔️</span><small>BATTLE</small></div>
+        <div class="nav-btn" id="nav-inventory" onclick="switchTab('inventory')"><span>🎒</span><small>INVENTORY</small></div>
+    </div>
+
+    <div id="skills-bar" class="hidden">
+        <button class="skill-btn" id="btn-shield" onclick="useSkill('shield')">🛡️<span id="cd-shield"></span></button>
+        <button class="skill-btn" id="btn-shockwave" onclick="useSkill('shockwave')">🌙<span id="cd-shockwave"></span></button>
+        <button class="skill-btn" id="btn-laser" onclick="useSkill('laser')">🔦<span id="cd-laser"></span></button>
+        <button class="skill-btn" id="btn-meteor" onclick="useSkill('meteor')">☄️<span id="cd-meteor"></span></button>
+    </div>
+
+    <div id="victory-screen" class="overlay hidden">
+        <h1 class="win-title">🎉 VICTORY! 🎉</h1>
+        <p id="victory-level-text" class="score-text">أكملت المرحلة بنجاح!</p>
+        <p id="victory-coins" class="coins-text">مكافأة: +50 🪙</p>
+        <button class="btn btn-ad" id="victory-double-btn" onclick="doubleVictoryCoins()">🎬 ضاعف المكافأة (2X)</button>
+        <button class="battle-btn" onclick="startGame()">المرحلة التالية ⏭️</button>
+        <button class="btn" onclick="resetToMenu()">القائمة الرئيسية</button>
+    </div>
+
+    <div id="revive-screen" class="overlay hidden">
+        <h1 class="win-title" style="color: #38bdf8;">💖 فرصة ثانية!</h1>
+        <p class="score-text">هل تريد إكمال المرحلة بدرع حماية؟</p>
+        <p id="revive-timer-text" class="coins-text" style="font-size: 28px;">5</p>
+        <button class="btn btn-ad" onclick="acceptRevive()">🎬 استمر الآن (إعلان)</button>
+        <button class="btn" onclick="declineRevive()">لا شكراً ✖️</button>
+    </div>
+
+    <div id="game-over" class="overlay hidden">
+        <h1 class="lose-title">GAME OVER</h1>
+        <p id="final-score" class="score-text">النقاط: 0</p>
+        <p id="earned-coins" class="coins-text">ربحت: 0 عملة</p>
+        <button class="btn btn-ad" id="double-coins-btn" onclick="showRewardedAd()">🎬 ضاعف العملات (2X)</button>
+        <button class="battle-btn" onclick="startGame()">🔄 BATTLE</button>
+        <button class="btn" onclick="resetToMenu()">القائمة الرئيسية</button>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <script src="sound.js"></script>
+    <script src="ads.js"></script>
+    <script src="data.js"></script>
+    <script src="render.js"></script>
+    <script src="engine.js"></script>
+
+    <script>
+      let wasMusicEnabledBeforeExit = false;
+      document.addEventListener("visibilitychange", function() {
+        const musicBtn = document.getElementById("toggle-music-btn");
+        if (!musicBtn) return;
+        const isMusicOn = musicBtn.innerText.includes("مفعّلة");
+        if (document.hidden) {
+          if (isMusicOn && typeof toggleMusic === "function") {
+            wasMusicEnabledBeforeExit = true;
+            toggleMusic();
+          }
+        } else {
+          if (wasMusicEnabledBeforeExit && !isMusicOn && typeof toggleMusic === "function") {
+            wasMusicEnabledBeforeExit = false;
+            toggleMusic();
+          }
+        }
+      });
+    </script>
+</body>
+</html>
