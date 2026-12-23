@@ -167,5 +167,23 @@
         }
       });
     </script>
+<script>
+  // 1. منع تحريك المدفع عند الضغط على الأزرار الجانبية أو زر الإعدادات
+  document.addEventListener('DOMContentLoaded', () => {
+    const uiButtons = document.querySelectorAll('#skills-bar, .skill-btn, .settings-gear, #bottom-nav, .menu-screen');
+    uiButtons.forEach(el => {
+      el.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+      el.addEventListener('touchmove', (e) => e.stopPropagation(), { passive: true });
+      el.addEventListener('mousedown', (e) => e.stopPropagation());
+    });
+  });
+
+  // 2. تفعيل العمل بدون إنترنت
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
 </body>
 </html>
